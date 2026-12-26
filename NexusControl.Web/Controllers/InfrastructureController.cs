@@ -4,6 +4,13 @@ namespace NexusControl.Web.Controllers
 {
     public class InfrastructureController : Controller
     {
+        private readonly IConfiguration _configuration;
+
+        public InfrastructureController(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
         public IActionResult Index()
         {
             // Mock data for initial visualization
@@ -14,7 +21,7 @@ namespace NexusControl.Web.Controllers
                 Ping = 24,
                 ActiveInstances = 12,
                 WebSocketUrl = "https://nexus-hub.azurewebsites.net/dashboardHub",
-                ApiKey = "NEXUS_DEV_882910_X"
+                ApiKey = _configuration["Unity:ApiKey"]
             };
             return View(model);
         }
@@ -22,11 +29,11 @@ namespace NexusControl.Web.Controllers
 
     public class ServerStatusViewModel
     {
-        public string Region { get; set; }
-        public string Status { get; set; }
+        public required string Region { get; set; }
+        public required string Status { get; set; }
         public int Ping { get; set; }
         public int ActiveInstances { get; set; }
-        public string WebSocketUrl { get; set; }
-        public string ApiKey { get; set; }
+        public required string WebSocketUrl { get; set; }
+        public string? ApiKey { get; set; }
     }
 }

@@ -3,3 +3,4 @@ obj/
 bin/
 .idea/
 implementation_plan.md
+**/App_Data/

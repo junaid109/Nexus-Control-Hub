@@ -1,0 +1,47 @@
+@{
+    Layout = null;
+    ViewData["Title"] = "Sign in";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - NexusControl Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+        <div class="glass-panel" style="width: 100%; max-width: 400px; padding: var(--space-lg);">
+            <div class="nav-brand mb-4">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                NexusControl
+            </div>
+            <h3 class="mb-4">Admin sign in</h3>
+
+            <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-4" style="font-size: 0.85rem;"></div>
+
+                <div class="mb-4">
+                    <label for="username" class="stat-label mb-2" style="display: block;">Username</label>
+                    <input id="username" name="username" autocomplete="username" required autofocus
+                           class="btn btn-secondary w-full" style="text-align: left; background: rgba(0,0,0,0.3); color: white;" />
+                </div>
+
+                <div class="mb-4">
+                    <label for="password" class="stat-label mb-2" style="display: block;">Password</label>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required
+                           class="btn btn-secondary w-full" style="text-align: left; background: rgba(0,0,0,0.3); color: white;" />
+                </div>
+
+                <button type="submit" class="btn btn-primary w-full">Sign in</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

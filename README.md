@@ -33,12 +33,13 @@
     ```
 
 2.  Configure Database Credentials:
-    Update `NexusControl.Web/appsettings.json`:
-    ```json
-    "ConnectionStrings": {
-      "DefaultConnection": "Host=localhost;Database=NexusControlDb;Username=postgres;Password=yourparams"
-    }
+    Secrets are kept in user-secrets (or environment variables), not in `appsettings.json`:
+    ```bash
+    dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Database=NexusControlDb;Username=postgres;Password=<db-password>" --project NexusControl.Web
+    dotnet user-secrets set "Admin:Username" "admin" --project NexusControl.Web
+    dotnet user-secrets set "Admin:Password" "<admin-password>" --project NexusControl.Web
     ```
+    Optionally set `Unity:ApiKey` to show a project key on the Servers page.
 
 3.  Apply Migrations:
     ```bash

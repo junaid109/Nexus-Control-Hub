@@ -1,7 +1,12 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.1.0">
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
 
   <ItemGroup>
     <ProjectReference Include="..\NexusControl.Web\NexusControl.Web.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Transitive via Aspire.Hosting; pinned because 18.1.0 has a known vulnerability. -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     connection.on("UpdatePlayerCount", (count) => {
         console.log(`Live Player Count: ${count}`);
-        const el = document.querySelector('.stat-value'); // Basic selector for demo
+        const el = document.getElementById('player-count'); // Only present on the dashboard
         if (el) el.innerText = count.toLocaleString();
     });
 

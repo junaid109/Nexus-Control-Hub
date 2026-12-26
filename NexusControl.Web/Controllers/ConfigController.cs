@@ -1,7 +1,9 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NexusControl.Core.Entities;
 using NexusControl.Infrastructure.Data;
+using Npgsql;
 
 namespace NexusControl.Web.Controllers
 {
@@ -32,13 +34,21 @@ namespace NexusControl.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Key,IsEnabled,RulesJson")] FeatureFlag featureFlag)
         {
-            if (ModelState.IsValid)
+            ValidateRules(featureFlag);
+            if (!ModelState.IsValid) return View(featureFlag);
+
+            _context.Add(featureFlag);
+            try
             {
-                _context.Add(featureFlag);
                 await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
             }
-            return View(featureFlag);
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            {
+                // Rely on the unique index rather than a prior lookup, which could race.
+                ModelState.AddModelError(nameof(FeatureFlag.Key), "A flag with this key already exists.");
+                return View(featureFlag);
+            }
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: Config/Edit/5
@@ -54,25 +64,31 @@ namespace NexusControl.Web.Controllers
         // POST: Config/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(Guid id, [Bind("Id,Key,IsEnabled,RulesJson")] FeatureFlag featureFlag)
+        public async Task<IActionResult> Edit(Guid id, [Bind("Id,IsEnabled,RulesJson")] FeatureFlag featureFlag)
         {
             if (id != featureFlag.Id) return NotFound();
 
-            if (ModelState.IsValid)
+            var existing = await _context.FeatureFlags.FindAsync(id);
+            if (existing == null) return NotFound();
+
+            // Key is immutable after creation, so it always comes from the stored row, never the form.
+            featureFlag.Key = existing.Key;
+            ModelState.Remove(nameof(FeatureFlag.Key));
+
+            ValidateRules(featureFlag);
+            if (!ModelState.IsValid) return View(featureFlag);
+
+            existing.IsEnabled = featureFlag.IsEnabled;
+            existing.RulesJson = featureFlag.RulesJson;
+            try
             {
-                try
-                {
-                    _context.Update(featureFlag);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!FeatureFlagExists(featureFlag.Id)) return NotFound();
-                    else throw;
-                }
-                return RedirectToAction(nameof(Index));
+                await _context.SaveChangesAsync();
             }
-            return View(featureFlag);
+            catch (DbUpdateConcurrencyException)
+            {
+                return NotFound(); // Deleted by someone else since it was loaded.
+            }
+            return RedirectToAction(nameof(Index));
         }
         
         // POST: Config/Delete/5
@@ -89,9 +105,25 @@ namespace NexusControl.Web.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private bool FeatureFlagExists(Guid id)
+        /// <summary>Rules are optional, but when present must be a JSON object.</summary>
+        private void ValidateRules(FeatureFlag featureFlag)
         {
-            return _context.FeatureFlags.Any(e => e.Id == id);
+            if (string.IsNullOrWhiteSpace(featureFlag.RulesJson))
+            {
+                featureFlag.RulesJson = null;
+                return;
+            }
+
+            try
+            {
+                using var document = JsonDocument.Parse(featureFlag.RulesJson);
+                if (document.RootElement.ValueKind != JsonValueKind.Object)
+                    ModelState.AddModelError(nameof(FeatureFlag.RulesJson), "Rules must be a JSON object, e.g. { \"minVersion\": \"1.0.5\" }.");
+            }
+            catch (JsonException)
+            {
+                ModelState.AddModelError(nameof(FeatureFlag.RulesJson), "Rules must be valid JSON.");
+            }
         }
     }
 }

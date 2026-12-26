@@ -14,10 +14,12 @@
 <div class="glass-panel mb-4" style="border: 2px dashed var(--border-glass); text-align: center; padding: 3rem; position: relative; transition: all 0.3s ease;" id="drop-zone">
     <div style="font-size: 3rem; margin-bottom: 1rem; color: var(--text-muted);">☁️</div>
     <h4 class="mb-2">Drop Game Assets Here</h4>
-    <p class="text-muted mb-4">Supports .fbx, .unitypackage, .json config files</p>
-    
+    <p class="text-muted mb-4">Supports models (.fbx, .obj, .glb, .gltf), textures, audio, .json config, .unitypackage and asset bundles</p>
+
     <form asp-action="Upload" method="post" enctype="multipart/form-data" id="upload-form">
-        <input type="file" name="file" id="file-input" style="display: none;" onchange="document.getElementById('upload-form').submit();" />
+        <input type="file" name="file" id="file-input" style="display: none;"
+               accept=".fbx,.obj,.glb,.gltf,.png,.jpg,.jpeg,.tga,.wav,.ogg,.mp3,.json,.unitypackage,.bundle,.assetbundle"
+               onchange="document.getElementById('upload-form').submit();" />
         <input type="hidden" name="assetType" value="General" />
         <button type="button" class="btn btn-secondary" onclick="document.getElementById('file-input').click();">
             Select File manually
@@ -46,7 +48,7 @@
                 </div>
 
                 <div class="flex justify-between items-center" style="margin-top: auto;">
-                    <a href="@asset.BlobUrl" target="_blank" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Download</a>
+                    <a asp-action="Download" asp-route-id="@asset.Id" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Download</a>
                     <span style="font-size: 0.75rem; color: var(--text-muted);">@asset.UploadedAt.ToString("MMM dd")</span>
                 </div>
             </div>
