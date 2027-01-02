@@ -1,21 +1,30 @@
 # Nexus Control Hub
 
-**Nexus Control Hub** is a professional-grade LiveOps management system designed for high-performance Unity VR multiplayer games. Built with **.NET 10** and **PostgreSQL**, it serves as the central command center for game operations, moderation, and infrastructure control.
+**Nexus Control Hub** is an admin panel for Unity multiplayer games, built with **.NET 10** and **PostgreSQL**. It manages remote feature flags and game assets, with more LiveOps tools planned.
 
 ## 🚀 Key Features
 
-*   **Operations Center**: Real-time dashboard monitoring CCU, servers, and alerts.
-*   **LiveOps Management**: Player moderation, inventory control, and social graph visualization.
-*   **Remote Configuration**: Feature flags and JSON-based rules engine.
-*   **Asset Management**: Hot-swappable asset delivery via Azure Blob Storage.
-*   **High Performance**: Built on ASP.NET Core MVC with SignalR for sub-second updates.
+*   **Admin sign-in**: Every page and the SignalR hub require a signed-in admin.
+*   **Remote Configuration**: Feature flags with JSON rules, managed in the UI and polled by Unity clients at `GET /api/config`.
+*   **Asset Management**: Upload and download game assets, stored on local disk with SHA-256 hashes.
+*   **Dashboard UI**: Operations and server pages, currently showing sample data.
+
+## 🗺️ Roadmap
+
+Planned, not built yet:
+
+*   Live CCU, server and alert data on the dashboard (the SignalR hub is wired up, but nothing publishes to it)
+*   Flag rule evaluation by `clientVersion`
+*   Asset delivery to game clients, and Azure Blob Storage
+*   Azure SignalR Service
+*   Player moderation, inventory control and social graph
 
 ## 🛠️ Technology Stack
 
 *   **Backend**: .NET 10 (ASP.NET Core MVC / Web API)
 *   **Database**: PostgreSQL (Entity Framework Core)
 *   **Frontend**: Razor Views + Vanilla CSS ("Glassmorphism" Design)
-*   **Real-time**: Azure SignalR Service
+*   **Real-time**: ASP.NET Core SignalR
 
 ## 📦 Getting Started
 
@@ -50,6 +59,14 @@
     ```bash
     dotnet run --project NexusControl.Web
     ```
+
+### Tests
+
+```bash
+dotnet test NexusControl.Tests
+```
+
+The tests use an in-memory database, so they don't need PostgreSQL.
 
 ## 📄 License
 
